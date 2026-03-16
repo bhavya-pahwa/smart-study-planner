@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="container">
+                <h1><a href="/">Smart Study Planner</a></h1>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/dashboard">Dashboard</a></li>
+                    <li><a href="/timetable" class="active">Timetable</a></li>
+                    <% if (currentUser) { %>
+                        <li><a href="/logout">Logout (<%= currentUser.name %>)</a></li>
+                    <% } else { %>
+                        <li><a href="/login">Login</a></li>
+                    <% } %>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="timetable-header">
+            <h2>Weekly Study Timetable</h2>
+            <div class="header-actions">
+                <a href="/generate" class="btn btn-primary">Generate New Timetable</a>
+                <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </section>
+
+        <% if (typeof message !== 'undefined' && message) { %>
+            <div class="message-box">
+                <p><%= message %></p>
+            </div>
+        <% } %>
+
+        <% if (timetable && Object.keys(timetable).length > 0) { %>
+            <% const dayKeys = Object.keys(timetable).filter(d => Array.isArray(timetable[d])); %>
+            <% const maxRows = dayKeys.reduce((max, day) => Math.max(max, (timetable[day] || []).length), 0); %>
+            <section class="timetable-container">
+                <table class="timetable-table weighted-timetable">
+                    <thead>
+                        <tr>
+                            <th class="time-header">Time</th>
+                            <% dayKeys.forEach(day => { %>
+                                <th><%= day %></th>
+                            <% }); %>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for (let rowIndex = 0; rowIndex < maxRows; rowIndex++) { %>
+                            <% const refDay = dayKeys[0]; %>
+                            <% const refSlot = (timetable[refDay] || [])[rowIndex]; %>
+                            <tr>
+                                <td class="time-cell">
+                                    <% if (refSlot) { %>
+                                        <strong><%= refSlot.timeRange %></strong>
+                                    <% } else { %>
+                                        —
+                                    <% } %>
+                                </td>
+                                <% dayKeys.forEach(day => { %>
+                                    <% const slot = (timetable[day] || [])[rowIndex]; %>
+                                    <td class="subject-cell">
+                                        <% if (slot && slot.subject) { %>
+                                            <% if (slot.isBreak) { %>
+                                                <div class="break-block">
+                                                    <div class="break-label"><%= slot.subject %></div>
+                                                </div>
+                                            <% } else { %>
+                                                <div class="subject-block" data-difficulty="<%= slot.difficulty || '' %>">
+                                                    <div class="subject-name"><%= slot.subject %></div>
+                                                    <div class="subject-meta">
+                                                        <span class="difficulty-badge">D: <%= slot.difficulty %>/5</span>
+                                                        <span class="duration-badge"><%= slot.durationHours %>h</span>
+                                                    </div>
+                                                </div>
+                                            <% } %>
+                                        <% } else { %>
+                                            <div class="empty-slot">—</div>
+                                        <% } %>
+                                    </td>
+                                <% }); %>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </section>
+
+            <% if (typeof allocationSummary !== 'undefined' && allocationSummary && allocationSummary.length > 0) { %>
+            <section class="allocation-summary">
+                <h3>Weighted allocation (by priority)</h3>
+                <p class="allocation-note">Study time = (priority / total priority) × total time. Sessions are 1–2 hours depending on difficulty.</p>
+                <table class="allocation-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Priority (1–5)</th>
+                            <th>Hours per day</th>
+                            <th>Session length</th>
+                            <th>Sessions per day</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% allocationSummary.forEach(a => { %>
+                            <tr>
+                                <td><strong><%= a.name %></strong></td>
+                                <td><%= a.difficulty %></td>
+                                <td><%= a.hoursPerDay %> h</td>
+                                <td><%= a.sessionLength %> h</td>
+                                <td><%= a.sessionCount %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+                <% if (typeof totalDailyHours !== 'undefined' && totalDailyHours) { %>
+                <p class="total-daily-hours">Total daily study time: <strong><%= totalDailyHours %> hours</strong></p>
+                <% } %>
+            </section>
+            <% } %>
+
+            <section class="timetable-summary">
+                <h3>Summary</h3>
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <h4><%= subjects.length %></h4>
+                        <p>Total Subjects</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4><%= typeof totalDailyHours !== 'undefined' ? totalDailyHours : subjects.reduce((sum, s) => sum + (s.dailyStudyHours || 0), 0) %></h4>
+                        <p>Total Daily Hours</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4><%= subjects.filter(s => s.difficulty >= 4).length %></h4>
+                        <p>Difficult (4–5)</p>
+                    </div>
+                </div>
+            </section>
+        <% } else if (!timetable || Object.keys(timetable).length === 0) { %>
+            <section class="empty-timetable">
+                <div class="empty-state">
+                    <h3>No Timetable Generated</h3>
+                    <p>Add subjects from the dashboard, then click "Generate New Timetable" to create your weekly study schedule.</p>
+                    <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+                    <a href="/generate" class="btn btn-secondary">Generate Timetable</a>
+                </div>
+            </section>
+        <% } %>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Smart Study Planner. Built with Node.js & Express.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="container">
+                <h1><a href="/">Smart Study Planner</a></h1>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/dashboard">Dashboard</a></li>
+                    <li><a href="/timetable">Timetable</a></li>
+                    <% if (currentUser) { %>
+                        <li><a href="/logout">Logout (<%= currentUser.name %>)</a></li>
+                    <% } else { %>
+                        <li><a href="/login">Login</a></li>
+                        <li><a href="/signup">Sign Up</a></li>
+                    <% } %>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Add Subject Section -->
+        <section class="form-section">
+            <h2>Add New Subject</h2>
+            <form action="/add" method="POST" class="subject-form">
+                <div class="form-group">
+                    <label for="name">Subject Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="difficulty">Difficulty (1-5)</label>
+                    <select id="difficulty" name="difficulty" required>
+                        <option value="">Select Difficulty</option>
+                        <option value="1">1 - Very Easy</option>
+                        <option value="2">2 - Easy</option>
+                        <option value="3">3 - Medium</option>
+                        <option value="4">4 - Hard</option>
+                        <option value="5">5 - Very Hard</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="examDate">Exam Date</label>
+                    <input type="date" id="examDate" name="examDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dailyStudyHours">Daily Study Hours</label>
+                    <input type="number" id="dailyStudyHours" name="dailyStudyHours" min="1" step="0.5" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Add Subject</button>
+                    <a href="/dashboard" class="btn btn-secondary">View Dashboard</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="hero">
+            <h2>Welcome to Smart Study Planner</h2>
+            <p>Organize your study schedule efficiently and track your academic progress</p>
+            <div class="cta-buttons">
+                <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+                <a href="/timetable" class="btn btn-secondary">View Timetable</a>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>📚 Subject Management</h3>
+                    <p>Add and organize your study subjects with difficulty levels and credit hours</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📅 Smart Scheduling</h3>
+                    <p>Create personalized study timetables based on your preferences</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📊 Progress Tracking</h3>
+                    <p>Monitor your study hours and academic performance over time</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Smart Study Planner. Built with Node.js & Express.</p>
+        </div>
+    </footer>
+</body>
+</html>
